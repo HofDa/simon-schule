@@ -9,7 +9,7 @@ import { circle, rect, sector, type Item, type Pt, type Shape } from './iso';
 import { tanoLayout, tanoSeats, tanoPolygon, type TanoArrangement } from '../../../lib/tano-layouts';
 import { pantoSwing, hokki, tanoIsland, puzzle, desk, roundTable, shiftSeat, pouf, cushion, backRoll, vancouver, vancouverBench, trayShelf, drum } from './vs-models';
 
-export type SceneName = 'frontal' | 'uform' | 'gruppen' | 'projekt' | 'bewegung' | 'landschaft' | 'rueckzug' | 'boden';
+export type SceneName = 'frontal' | 'uform' | 'gruppen' | 'projekt' | 'partner' | 'bewegung' | 'landschaft' | 'rueckzug' | 'boden';
 
 // colours sampled from the catalogue photographs
 const GINSTER = '#e2a300';
@@ -139,6 +139,7 @@ const builders: Record<SceneName, () => Item[]> = {
   uform: () => tanoArrangement('uform'),
   gruppen: () => tanoArrangement('gruppen'),
   projekt: () => tanoArrangement('projekt'),
+  partner: () => tanoArrangement('partner'),
   bewegung,
   landschaft,
   rueckzug,

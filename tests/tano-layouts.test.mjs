@@ -40,7 +40,7 @@ test('Tano 01492 tabletop matches the real 70 × 66/43 cm 18° right-trapezoid g
   assert.ok(Math.abs(lens[3] - TANO_LONG * 0.985) < 1e-6, 'long side is ~65.7 cm');
 });
 
-const ALL_LAYOUTS = ['frontal', 'uform', 'gruppen', 'projekt'];
+const ALL_LAYOUTS = ['frontal', 'uform', 'gruppen', 'projekt', 'partner'];
 
 for (const name of ALL_LAYOUTS) {
   test(`${name} keeps twelve desks, twelve usable seats and the same chair colours`, () => {
@@ -143,6 +143,26 @@ test('projekt forms two 6-desk rectangular project blocks joined along the 18° 
       // Slanted edge v2->v3 of desk a matches v3->v2 of desk b
       assert.ok(distance(a[2], b[3]) < 0.3, `block ${block} pair ${pair} slanted seam matches`);
       assert.ok(distance(a[3], b[2]) < 0.3, `block ${block} pair ${pair} opposite slanted corner matches`);
+    }
+  }
+});
+
+test('partner forms six 2-desk tandems with partners face to face', () => {
+  const desks = tanoLayout('partner');
+  const polygons = desks.map(tanoPolygon);
+  const seats = desks.flatMap(tanoSeats);
+  for (let pair = 0; pair < 6; pair++) {
+    const a = polygons[pair * 2];
+    const b = polygons[pair * 2 + 1];
+    assert.ok(distance(a[2], b[3]) < 0.3 && distance(a[3], b[2]) < 0.3, `tandem ${pair} slanted seam matches`);
+    const [s1, s2] = [seats[pair * 2], seats[pair * 2 + 1]];
+    assert.ok(Math.cos(s1.angle - s2.angle) < -0.99, `tandem ${pair} partners face each other`);
+    assert.ok(Math.abs(Math.cos(s1.angle)) > 0.99, `tandem ${pair} sits side-on to the board`);
+  }
+  for (let i = 0; i < 6; i++) {
+    for (let j = i + 1; j < 6; j++) {
+      const near = Math.min(...polygons.slice(i * 2, i * 2 + 2).flat().flatMap((p) => polygons.slice(j * 2, j * 2 + 2).flat().map((q) => distance(p, q))));
+      assert.ok(near > 8, `tandems ${i} and ${j} keep a walkway between them`);
     }
   }
 });

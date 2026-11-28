@@ -10,7 +10,7 @@ import { COLOURS, Workshop } from './showroom-models';
 import { circle, rect, sector, type Pt } from '../components/whiteboard/art/iso';
 import { tanoLayout, tanoSeats, type TanoArrangement } from '../lib/tano-layouts';
 
-export type SceneName = 'frontal' | 'uform' | 'gruppen' | 'projekt' | 'bewegung' | 'landschaft' | 'rueckzug' | 'boden';
+export type SceneName = 'frontal' | 'uform' | 'gruppen' | 'projekt' | 'partner' | 'bewegung' | 'landschaft' | 'rueckzug' | 'boden';
 
 export interface Piece {
   key: string;
@@ -151,6 +151,7 @@ const builders: Record<SceneName, () => Piece[]> = {
   uform: () => tanoArrangement('uform'),
   gruppen: () => tanoArrangement('gruppen'),
   projekt: () => tanoArrangement('projekt'),
+  partner: () => tanoArrangement('partner'),
   bewegung,
   landschaft,
   rueckzug,

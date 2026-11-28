@@ -15,7 +15,7 @@ import Magnet from '../Magnet.astro';
 
 const lang = getLang(Astro.currentLocale);
 const S = lernraumCopy(lang).scenes;
-const order: SceneName[] = ['frontal', 'uform', 'gruppen', 'projekt', 'bewegung', 'landschaft', 'rueckzug', 'boden'];
+const order: SceneName[] = ['frontal', 'uform', 'gruppen', 'projekt', 'partner', 'bewegung', 'landschaft', 'rueckzug', 'boden'];
 const scenes = S.items.map((item, i) => ({ ...item, scene: order[i], id: `lr-scene-${order[i]}` }));
 
 const size = sceneSize();
@@ -257,7 +257,7 @@ const size = sceneSize();
   @media (min-width: 1180px) {
     .scenes-tabs {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 10px 16px;
       overflow-x: visible;
       padding-bottom: 0;

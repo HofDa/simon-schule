@@ -9,7 +9,7 @@
  *   v3 (0, -Dl)     top-left     (72°)  ─┘ edge 3: long side, D_long = Ds + W·tan(18°) ≈ 6.57 dm
  */
 export type PlanPoint = [number, number];
-export type TanoArrangement = 'frontal' | 'uform' | 'gruppen' | 'projekt';
+export type TanoArrangement = 'frontal' | 'uform' | 'gruppen' | 'projekt' | 'partner';
 /** Which full-width straight edge the student sits at: 0 (front, 70 cm), 2 (slanted, 73.6 cm) or 3 (long side, 65.7 cm). */
 export type TanoSeatEdge = 0 | 2 | 3;
 
@@ -139,15 +139,33 @@ export function tanoPinwheel(cx: number, cy: number, turnOffset: number, colours
  * seating six students (three across from three).
  */
 export function tanoProjectBlock(cx: number, cy: number, turnOffset: number): TanoDesk[] {
+  const local = [-1.5 * TANO_WIDTH, -0.5 * TANO_WIDTH, 0.5 * TANO_WIDTH].flatMap((ox, col) => slantedPair(ox, col));
+  return placeGroup(local, cx, cy, turnOffset);
+}
+
+/** Two tops locked along their slanted edges into one 70 × 109 cm rectangle, seats on both 70 cm front edges. */
+function slantedPair(ox: number, colour: number): TanoDesk[] {
   const halfDepth = (TANO_LONG + TANO_SHORT) / 2;
-  const local: TanoDesk[] = [-1.5 * TANO_WIDTH, -0.5 * TANO_WIDTH, 0.5 * TANO_WIDTH].flatMap((ox, col) => [
-    placeByVertex(0, [ox, halfDepth], 0, col, 0),
-    placeByVertex(0, [ox + TANO_WIDTH, -halfDepth], Math.PI, col, 0),
-  ]);
+  return [
+    placeByVertex(0, [ox, halfDepth], 0, colour, 0),
+    placeByVertex(0, [ox + TANO_WIDTH, -halfDepth], Math.PI, colour, 0),
+  ];
+}
+
+/** Turn a group of desks laid out round (0, 0) and move it to (cx, cy). */
+function placeGroup(local: TanoDesk[], cx: number, cy: number, turnOffset: number): TanoDesk[] {
   return local.map((d) => {
     const [rx, ry] = rotate([d.x, d.y], turnOffset);
     return { ...d, x: cx + rx, y: cy + ry, turn: d.turn + turnOffset };
   });
+}
+
+/**
+ * Two-desk Tano tandem for partner work (reference row 1, col 5): one slanted-seam pair forming a
+ * 70 × 109 cm table, the two students sitting face to face across it.
+ */
+export function tanoTandem(cx: number, cy: number, turnOffset: number, colour: number): TanoDesk[] {
+  return placeGroup(slantedPair(-0.5 * TANO_WIDTH, colour), cx, cy, turnOffset);
 }
 
 const deg = (degrees: number) => (degrees * Math.PI) / 180;
@@ -194,6 +212,16 @@ export function tanoLayout(name: TanoArrangement): TanoDesk[] {
       ...tanoProjectBlock(23.5, 31.5, deg(-14)),
       ...tanoProjectBlock(56.5, 31.5, deg(14)),
     ];
+  }
+
+  if (name === 'partner') {
+    // Six two-desk tandems in two columns of three, turned side-on to the whiteboard so each pair
+    // sits face to face and both partners see the board with a quarter turn of the head.
+    // A wide central aisle and clear lanes between the rows keep every tandem reachable.
+    return [14.5, 32.5, 50.5].flatMap((rowY, colour) => [
+      ...tanoTandem(21.5, rowY, deg(90), colour),
+      ...tanoTandem(58.5, rowY, deg(90), colour),
+    ]);
   }
 
   // Gruppen: three 4-desk VS Tano pinwheel islands (Configuration B), seating 4 children per island
