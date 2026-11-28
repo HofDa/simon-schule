@@ -4,7 +4,7 @@
  *   nobody is pointing at it, it shuffles: every few seconds the top print slides aside and is
  *   tucked underneath. Hover, focus, an open gallery, a drag or reduced motion pause it.
  * - A click on a stack opens the gallery at the project on top. The gallery builds each project's
- *   slides and thumbnails on demand from the JSON manifest in [data-gallery-data] so initial HTML
+ *   slides and thumbnails on demand from the JSON manifest so initial HTML
  *   and DOM stay small. Closing it leaves the last project seen on top of its stack.
  */
 export {};
@@ -67,6 +67,9 @@ if (roots.length && gallery && galleryUrl) {
           return res.json() as Promise<GalleryProject[]>;
         })
         .then((data) => {
+          if (!Array.isArray(data) || !data.length || data.some((p) => !Array.isArray(p?.photos) || !p.photos.length)) {
+            throw new Error('Empty or invalid gallery manifest');
+          }
           projects = data;
           bySlug = new Map(data.map((p) => [p.slug, p]));
           slugs = data.map((p) => p.slug);
@@ -177,6 +180,9 @@ if (roots.length && gallery && galleryUrl) {
   const projectsHost = gallery.querySelector<HTMLElement>('[data-gallery-projects]')!;
   const title = gallery.querySelector<HTMLElement>('[data-gallery-title]')!;
   const counter = gallery.querySelector<HTMLElement>('[data-gallery-count]')!;
+  const status = gallery.querySelector<HTMLElement>('[data-gallery-status]')!;
+  const retry = gallery.querySelector<HTMLButtonElement>('[data-gallery-retry]')!;
+  const close = gallery.querySelector<HTMLButtonElement>('[data-gallery-close]')!;
   const highlight = gallery.querySelector<HTMLElement>('[data-gallery-highlight]');
   const credit = gallery.querySelector<HTMLElement>('[data-gallery-credit]')!;
   const galleryInquire = gallery.querySelector<HTMLAnchorElement>('[data-gallery-inquire]');
@@ -187,7 +193,7 @@ if (roots.length && gallery && galleryUrl) {
   const thumbSets = new Map<string, HTMLElement>();
   let projectButtons: HTMLButtonElement[] = [];
 
-  const makePicture = (opts: { src: string; webp: string; avif?: string; sizes: string; alt: string; w?: number | string; h?: number | string; lazy?: boolean }) => {
+  const makePicture = (opts: { src: string; webp: string; avif?: string; sizes: string; alt: string; w?: number | string; h?: number | string }) => {
     const picture = document.createElement('picture');
     picture.style.display = 'contents';
     if (opts.avif) {
@@ -204,14 +210,13 @@ if (roots.length && gallery && galleryUrl) {
     picture.append(s);
 
     const img = document.createElement('img');
-    img.src = opts.src;
     img.alt = opts.alt;
     img.decoding = 'async';
     img.draggable = false;
     if (opts.w) img.width = Number(opts.w);
     if (opts.h) img.height = Number(opts.h);
-    if (opts.lazy) img.loading = 'lazy';
     picture.append(img);
+    img.src = opts.src;
     return picture;
   };
 
@@ -248,21 +253,11 @@ if (roots.length && gallery && galleryUrl) {
     set.dataset.gallerySet = c.slug;
     set.hidden = true;
 
-    c.photos.forEach((p, k) => {
+    c.photos.forEach((p) => {
       const fig = document.createElement('figure');
       fig.className = 'slide';
       fig.dataset.slide = '';
-      fig.hidden = k !== 0;
-      fig.append(makePicture({
-        src: p.src,
-        webp: p.webp,
-        avif: p.avif,
-        sizes: '(min-width: 1024px) 82vw, 100vw',
-        alt: `${c.name} – ${p.alt}`,
-        w: p.w,
-        h: p.h,
-        lazy: true,
-      }));
+      fig.hidden = true;
       const cap = document.createElement('figcaption');
       const text = document.createElement('span');
       text.textContent = p.alt;
@@ -311,17 +306,27 @@ if (roots.length && gallery && galleryUrl) {
   let index = 0; // photo within the project
   let current: HTMLElement | null = null;
 
-  const eagerImage = (img: HTMLImageElement | null | undefined) => {
-    if (!img) return;
-    img.loading = 'eager';
-    img.removeAttribute('loading');
+  const loadPhoto = (slug: string, photoIndex: number, slide: HTMLElement) => {
+    if (slide.querySelector('picture')) return;
+    const project = bySlug.get(slug)!;
+    const photo = project.photos[photoIndex];
+    slide.prepend(makePicture({
+      src: photo.src,
+      webp: photo.webp,
+      avif: photo.avif,
+      sizes: '(min-width: 1024px) 82vw, 100vw',
+      alt: `${project.name} – ${photo.alt}`,
+      w: photo.w,
+      h: photo.h,
+    }));
   };
 
   /** Load a photo before it is needed. */
   const warmPhoto = (p: number, i: number) => {
     const slug = slugs[(p + slugs.length) % slugs.length];
     const slides = slidesOf(slug);
-    eagerImage(slides[(i + slides.length) % slides.length]?.querySelector('img'));
+    const photoIndex = (i + slides.length) % slides.length;
+    loadPhoto(slug, photoIndex, slides[photoIndex]);
   };
 
   /** The photo before / after the current one, running on across projects. */
@@ -381,7 +386,7 @@ if (roots.length && gallery && galleryUrl) {
       if (slug === slugs[project] || (from && set.contains(from))) set.hidden = false;
       else set.hidden = true;
     });
-    slides.forEach((s) => eagerImage(s.querySelector('img')));
+    loadPhoto(slugs[project], index, to);
     to.hidden = false;
     current = to;
     updateChrome();
@@ -401,17 +406,45 @@ if (roots.length && gallery && galleryUrl) {
   };
 
   const step = (d: number) => {
-    if (!slugs.length) return;
+    if (!current) return;
     const [p, i] = neighbour(project, index, d);
     show(p, i, d);
   };
 
   let opener: HTMLElement = stacks[0].openButton;
   let openToken = 0;
+  let requestedSlug = '';
+
+  const loadProject = async (slug: string, token: number) => {
+    gallery.dataset.galleryState = 'loading';
+    retry.hidden = true;
+    status.textContent = words.loading;
+    const loaded = await ensureManifest();
+    if (!gallery.open || token !== openToken) return;
+    if (!loaded.length) {
+      gallery.dataset.galleryState = 'error';
+      status.textContent = words.loadError;
+      retry.hidden = false;
+      return;
+    }
+    status.textContent = '';
+    gallery.dataset.galleryState = 'ready';
+    ensureProjectStrip();
+    show(Math.max(0, slugs.indexOf(slug)), 0);
+  };
+
   const openProject = async (slug: string, trigger?: HTMLElement | null, sourceEl?: HTMLElement | null) => {
     const token = ++openToken;
+    requestedSlug = slug;
     opener = trigger ?? stacks[0].openButton;
     current = null;
+    title.textContent = words.projects;
+    counter.textContent = '';
+    if (highlight) highlight.textContent = '';
+    credit.textContent = '';
+    status.textContent = '';
+    retry.hidden = true;
+    gallery.dataset.galleryState = 'loading';
     sets.forEach((set) => (set.hidden = true));
     document.documentElement.classList.add('whiteboard-reading');
     if (!gallery.open) gallery.showModal();
@@ -433,11 +466,13 @@ if (roots.length && gallery && galleryUrl) {
       gallery.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
     }
 
-    const loaded = await ensureManifest();
-    if (!loaded.length || !gallery.open || token !== openToken) return;
-    ensureProjectStrip();
-    show(Math.max(0, slugs.indexOf(slug)), 0);
+    await loadProject(slug, token);
   };
+
+  retry.addEventListener('click', () => {
+    close.focus();
+    void loadProject(requestedSlug, ++openToken);
+  });
 
   const openGallery = (stack: Stack, event?: Event) => {
     const print = stack.top();
@@ -485,7 +520,7 @@ if (roots.length && gallery && galleryUrl) {
     closingForInquiry = true;
     gallery.close();
   });
-  gallery.querySelector('[data-gallery-close]')?.addEventListener('click', () => gallery.close());
+  close.addEventListener('click', () => gallery.close());
   gallery.addEventListener('close', () => {
     const readerOpen = Boolean(document.querySelector('[data-board-reader][open]'));
     if (!readerOpen) document.documentElement.classList.remove('whiteboard-reading');

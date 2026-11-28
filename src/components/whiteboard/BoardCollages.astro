@@ -29,7 +29,12 @@ const groups = groupCollages(collages).map((group) => ({
 // the stack deals them round-robin, so the kind of building changes from print to print
 const dealt = Array.from({ length: Math.max(...groups.map((g) => g.items.length)) }, (_, i) => groups.flatMap((g) => (g.items[i] ? [{ ...g.items[i], group: g.key }] : []))).flat();
 const openLabel = (c: (typeof collages)[number]) => G.open(c.name, c.photos.length);
-const words = { view: G.view('{n}'), photo: G.photo, photos: G.photos, project: G.project, credit: lang === 'de' ? 'Fotos' : 'Foto', prev: G.prev, next: G.next, prevProject: G.prevProject, nextProject: G.nextProject };
+const words = {
+  view: G.view('{n}'), photo: G.photo, photos: G.photos, project: G.project,
+  credit: lang === 'de' ? 'Fotos' : 'Foto', prev: G.prev, next: G.next,
+  prevProject: G.prevProject, nextProject: G.nextProject,
+  projects: G.projects, loading: G.loading, loadError: G.loadError,
+};
 const galleryUrl = asset(`gallery/${lang}.json`);
 
 // Geographic pin coordinates inside the South Tyrol magnet (viewBox 0 0 116 86, WGS84 projected)
@@ -112,7 +117,7 @@ const firstPin = schoolPins[dealt[0].slug] ?? [54.5, 43.0];
 
 <dialog class="gallery" aria-labelledby="gallery-title" data-gallery data-gallery-url={galleryUrl} data-words={JSON.stringify(words)}>
   <header class="gallery-header">
-    <p id="gallery-title" class="gallery-title" data-gallery-title></p>
+    <p id="gallery-title" class="gallery-title" data-gallery-title>{G.projects}</p>
     <span class="gallery-count" data-gallery-count aria-live="polite"></span>
     <span class="gallery-highlight" data-gallery-highlight></span>
     <span class="gallery-credit" data-gallery-credit></span>
@@ -125,6 +130,10 @@ const firstPin = schoolPins[dealt[0].slug] ?? [54.5, 43.0];
     </div>
   </header>
   <div class="gallery-stage" data-gallery-stage>
+    <div class="gallery-message">
+      <p role="status" data-gallery-status></p>
+      <button type="button" class="gallery-inquire" data-gallery-retry hidden>{G.retry}</button>
+    </div>
     <div class="gallery-sets" data-gallery-sets></div>
     <button type="button" class="gallery-step gallery-prev" data-gallery-step="-1" aria-label={G.prev}><span class="step-arrow" aria-hidden="true">‹</span><span class="step-project" data-step-project aria-hidden="true"></span></button>
     <button type="button" class="gallery-step gallery-next" data-gallery-step="1" aria-label={G.next}><span class="step-project" data-step-project aria-hidden="true"></span><span class="step-arrow" aria-hidden="true">›</span></button>
@@ -321,6 +330,11 @@ const firstPin = schoolPins[dealt[0].slug] ?? [54.5, 43.0];
   .gallery-close:hover { background: #ffffff1a; }
 
   .gallery-stage { position: relative; min-height: 0; overflow: hidden; touch-action: pan-y; }
+  .gallery-message { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 16px; padding: 24px; text-align: center; }
+  .gallery[data-gallery-state='ready'] .gallery-message,
+  .gallery:not([data-gallery-state='ready']) :is(.gallery-header .gallery-inquire, .gallery-step, .gallery-footer),
+  .gallery-message button[hidden] { display: none; }
+  .gallery-message button { cursor: pointer; }
   .gallery-sets { position: absolute; inset: 0; }
   .gallery :global(.gallery-set) { position: absolute; inset: 0; }
   .gallery :global(.gallery-set[hidden]), .gallery :global(.slide[hidden]), .gallery :global(.gallery-thumbs[hidden]) { display: none; }
@@ -528,7 +542,7 @@ const firstPin = schoolPins[dealt[0].slug] ?? [54.5, 43.0];
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .print, .collage-open-hint, .sm-icon [data-icon], .gallery :global(.thumb), .gallery :global(.project), .stack-magnet, .sm-gloss, .gallery-inquire, .gallery-inquire-arrow { transition: none; }
+    .print, .collage-open-hint, .gallery :global(.thumb), .gallery :global(.project), .stack-magnet, .sm-gloss, .gallery-inquire, .gallery-inquire-arrow { transition: none; }
   }
 </style>
 
