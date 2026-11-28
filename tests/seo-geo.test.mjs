@@ -3,7 +3,17 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 
-const DIST = path.resolve('dist');
+const DIST = path.resolve(process.env.TEST_DIST ?? 'dist');
+const basePath = '/' + (process.env.BASE_PATH ?? '').split('/').filter(Boolean).join('/');
+const siteBase = new URL(basePath === '/' ? '/' : `${basePath}/`, process.env.SITE_URL ?? 'https://trias-schule.it');
+const siteUrl = (relativePath = '') => new URL(relativePath, siteBase).href;
+
+function builtAsset(assetUrl) {
+  const url = new URL(assetUrl, siteBase);
+  assert.equal(url.origin, siteBase.origin, `asset origin matches deployment: ${assetUrl}`);
+  assert.ok(url.pathname.startsWith(siteBase.pathname), `asset path is under deployment base: ${assetUrl}`);
+  return path.join(DIST, decodeURIComponent(url.pathname.slice(siteBase.pathname.length)));
+}
 
 const readDist = (relPath) => fs.readFileSync(path.join(DIST, relPath), 'utf8');
 
@@ -31,15 +41,15 @@ function collectIdRefs(node, refs = new Set()) {
 }
 
 const homepages = [
-  { file: 'index.html', lang: 'de', url: 'https://trias-schule.it/', h1: 'Lernräume für Südtirol' },
-  { file: 'it/index.html', lang: 'it', url: 'https://trias-schule.it/it/', h1: 'Spazi per imparare in Alto Adige' },
+  { file: 'index.html', lang: 'de', url: siteUrl(), h1: 'Lernräume für Südtirol' },
+  { file: 'it/index.html', lang: 'it', url: siteUrl('it/'), h1: 'Spazi per imparare in Alto Adige' },
 ];
 
 const legalPages = [
-  { file: 'impressum/index.html', url: 'https://trias-schule.it/impressum/' },
-  { file: 'datenschutz/index.html', url: 'https://trias-schule.it/datenschutz/' },
-  { file: 'it/note-legali/index.html', url: 'https://trias-schule.it/it/note-legali/' },
-  { file: 'it/privacy/index.html', url: 'https://trias-schule.it/it/privacy/' },
+  { file: 'impressum/index.html', url: siteUrl('impressum/') },
+  { file: 'datenschutz/index.html', url: siteUrl('datenschutz/') },
+  { file: 'it/note-legali/index.html', url: siteUrl('it/note-legali/') },
+  { file: 'it/privacy/index.html', url: siteUrl('it/privacy/') },
 ];
 
 for (const page of homepages) {
@@ -50,14 +60,14 @@ for (const page of homepages) {
       /<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"/,
     );
     assert.ok(html.includes(`<link rel="canonical" href="${page.url}"`));
-    assert.ok(html.includes('<link rel="alternate" hreflang="de-IT" href="https://trias-schule.it/"'));
-    assert.ok(html.includes('<link rel="alternate" hreflang="de" href="https://trias-schule.it/"'));
-    assert.ok(html.includes('<link rel="alternate" hreflang="it-IT" href="https://trias-schule.it/it/"'));
-    assert.ok(html.includes('<link rel="alternate" hreflang="it" href="https://trias-schule.it/it/"'));
-    assert.ok(html.includes('<link rel="alternate" hreflang="x-default" href="https://trias-schule.it/"'));
-    assert.ok(html.includes('<link rel="sitemap" type="application/xml" href="https://trias-schule.it/sitemap.xml"'));
-    assert.ok(html.includes('<link rel="alternate" type="text/plain" href="https://trias-schule.it/llms.txt"'));
-    assert.ok(html.includes('<link rel="alternate" type="text/plain" href="https://trias-schule.it/llms-full.txt"'));
+    assert.ok(html.includes(`<link rel="alternate" hreflang="de-IT" href="${siteUrl()}"`));
+    assert.ok(html.includes(`<link rel="alternate" hreflang="de" href="${siteUrl()}"`));
+    assert.ok(html.includes(`<link rel="alternate" hreflang="it-IT" href="${siteUrl('it/')}"`));
+    assert.ok(html.includes(`<link rel="alternate" hreflang="it" href="${siteUrl('it/')}"`));
+    assert.ok(html.includes(`<link rel="alternate" hreflang="x-default" href="${siteUrl()}"`));
+    assert.ok(html.includes(`<link rel="sitemap" type="application/xml" href="${siteUrl('sitemap.xml')}"`));
+    assert.ok(html.includes(`<link rel="alternate" type="text/plain" href="${siteUrl('llms.txt')}"`));
+    assert.ok(html.includes(`<link rel="alternate" type="text/plain" href="${siteUrl('llms-full.txt')}"`));
     assert.ok(html.includes('<link rel="icon" type="image/png" sizes="48x48"'));
     assert.ok(html.includes('<link rel="apple-touch-icon" sizes="180x180"'));
     assert.ok(html.includes('<link rel="manifest"'));
@@ -125,12 +135,12 @@ for (const page of homepages) {
     assert.equal(projects?.numberOfItems, 12);
     for (const entry of projects.itemListElement) {
       const imageUrl = new URL(entry.item.image);
-      assert.ok(fs.existsSync(path.join(DIST, imageUrl.pathname)), `project image exists: ${imageUrl.pathname}`);
+      assert.ok(fs.existsSync(builtAsset(entry.item.image)), `project image exists: ${imageUrl.pathname}`);
       assert.ok(!entry.item.description.startsWith('Collage '), 'project description omits raw Collage prefix');
     }
 
     const scenes = graph.find((n) => n['@id']?.endsWith('#learning-environments'));
-    assert.equal(scenes?.numberOfItems, 8);
+    assert.equal(scenes?.numberOfItems, 9);
   });
 }
 
@@ -154,7 +164,7 @@ for (const page of legalPages) {
 test('Legacy /lernraum/ redirect uses noindex, follow and canonical to /', () => {
   const html = readDist('lernraum/index.html');
   assert.ok(html.includes('<meta name="robots" content="noindex, follow"'));
-  assert.ok(html.includes('<link rel="canonical" href="https://trias-schule.it/"'));
+  assert.ok(html.includes(`<link rel="canonical" href="${siteUrl()}"`));
 });
 
 test('sitemap.xml has valid hreflangs, no deprecated image tags, and all image files exist', () => {
@@ -172,7 +182,7 @@ test('sitemap.xml has valid hreflangs, no deprecated image tags, and all image f
   assert.ok(imageLocs.length >= 28, 'both DE and IT homepages include image entries');
   for (const loc of new Set(imageLocs)) {
     const pathname = new URL(loc).pathname;
-    assert.ok(fs.existsSync(path.join(DIST, pathname)), `sitemap image exists on disk: ${pathname}`);
+    assert.ok(fs.existsSync(builtAsset(loc)), `sitemap image exists on disk: ${pathname}`);
   }
 });
 
@@ -181,7 +191,7 @@ test('robots.txt allows major search & AI crawlers and declares sitemap', () => 
   for (const bot of ['OAI-SearchBot', 'ChatGPT-User', 'GPTBot', 'PerplexityBot', 'ClaudeBot', 'Claude-SearchBot', 'Google-Extended', '*']) {
     assert.ok(txt.includes(`User-agent: ${bot}\nAllow: /`), `${bot} is explicitly allowed`);
   }
-  assert.ok(txt.includes('Sitemap: https://trias-schule.it/sitemap.xml'));
+  assert.ok(txt.includes(`Sitemap: ${siteUrl('sitemap.xml')}`));
 });
 
 test('llms.txt and llms-full.txt reflect live multi-brand positioning, services, and catalog', () => {
@@ -196,6 +206,16 @@ test('llms.txt and llms-full.txt reflect live multi-brand positioning, services,
     assert.ok(!text.includes('Collage Grundschule Gais:'), `${file} avoids raw Collage alt prefix`);
     assert.match(text, /Last updated: \d{4}-\d{2}-\d{2}/);
   }
+  assert.ok(readDist('llms.txt').includes('Reference Projects in South Tyrol / Alto Adige (12)'), 'llms.txt reflects 12 reference projects');
+});
+
+test('Feedback cards in DE and IT each render a non-empty category tag', () => {
+  for (const page of homepages) {
+    const html = readDist(page.file);
+    const tags = [...html.matchAll(/<span class="letter-tag"[^>]*>([^<]*)<\/span>/g)].map((m) => m[1].trim());
+    assert.equal(tags.length, 7, `${page.file} renders all 7 feedback tags`);
+    assert.ok(tags.every((tag) => tag.length > 0), `${page.file} has no empty feedback tags`);
+  }
 });
 
 test('site.webmanifest is valid JSON and all icon files exist', () => {
@@ -203,6 +223,6 @@ test('site.webmanifest is valid JSON and all icon files exist', () => {
   assert.equal(manifest.name, 'Trias Schule');
   assert.ok(Array.isArray(manifest.icons) && manifest.icons.length >= 3);
   for (const icon of manifest.icons) {
-    assert.ok(fs.existsSync(path.join(DIST, icon.src.replace(/^\//, ''))), `manifest icon exists: ${icon.src}`);
+    assert.ok(fs.existsSync(builtAsset(icon.src)), `manifest icon exists: ${icon.src}`);
   }
 });

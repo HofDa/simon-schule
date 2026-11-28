@@ -17,5 +17,12 @@ The live page has no inquiry form (removed in November 2026 at Trias's request).
 
 ```sh
 npm run build
+npm run test:seo
 npm run preview
 ```
+
+## Deployment
+
+The Actions workflow defaults to `https://hofda.github.io/simon-schule/`. If the site moves to `trias-schule.it`, connect the domain in GitHub Pages settings and DNS, and set the repository Actions variable `SITE_URL` to `https://trias-schule.it`. The workflow then defaults to `BASE_PATH=/`. Set `BASE_PATH` explicitly for deployments under a subdirectory.
+
+The workflow runs Astro diagnostics and the layout tests before building, then checks the generated SEO metadata with the same `SITE_URL` and `BASE_PATH`.
