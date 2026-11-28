@@ -31,7 +31,7 @@ export const GET: APIRoute = ({ site }) => {
   const lines = [
     '# Trias Schule',
     '',
-    '> Einrichtung für Schulen, Kindergärten, Kitas, Bibliotheken und offene Lernlandschaften in Südtirol / Alto Adige (Italien) – ein Geschäftsbereich der Trias KG der Anders GmbH. Exklusivpartner von VS Möbel (VS Vereinigte Spezialmöbelfabriken) in Südtirol, ergänzt durch weitere bewährte Hersteller. 234 eingerichtete Bildungseinrichtungen (2015–2026), Standorte in Meran und Brixen (HOUSE70).',
+    `> Einrichtung für Schulen, Kindergärten, Kitas, Bibliotheken und offene Lernlandschaften in Südtirol / Alto Adige (Italien) – ein Geschäftsbereich der Trias KG der Anders GmbH. Exklusivpartner von VS Möbel (VS Vereinigte Spezialmöbelfabriken) in Südtirol, ergänzt durch weitere bewährte Hersteller. ${totalFacilities} eingerichtete Bildungseinrichtungen (${experience.period}), Standorte in Meran und Brixen (HOUSE70).`,
     '',
     `Last updated: ${siteLastModified()}`,
     '',
@@ -86,7 +86,7 @@ export const GET: APIRoute = ({ site }) => {
     `- Product lines featured on site and in South Tyrol reference projects: ${verifiedVsProducts.join(', ')}`,
     `- Highlighted chair: ${deL.vs.jumper.title} (${deL.vs.jumper.kicker}) — ${deL.vs.jumper.sub}`,
     '',
-    '## Reference Projects in South Tyrol / Alto Adige (11)',
+    `## Reference Projects in South Tyrol / Alto Adige (${deCollages.length})`,
     ...deCollages.map((project) => {
       const highlight = deL.projects.referenceHighlights[project.slug];
       const summary = cleanProjectSummary(project.alt);
