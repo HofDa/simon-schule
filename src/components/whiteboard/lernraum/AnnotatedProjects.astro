@@ -5,7 +5,7 @@
  * grouped by the three whiteboard category magnets (Grundschulen, Mittel- & Musikschulen,
  * Kindergarten & Bibliothek).
  */
-import { collagesFor } from '../../../data/collages';
+import { collagesFor, groupCollages } from '../../../data/collages';
 import { experience } from '../../../data/experience';
 import { getLang, useTranslations } from '../../../i18n/ui';
 import ResponsiveImage from '../ResponsiveImage.astro';
@@ -34,24 +34,9 @@ const featured = Object.entries(P.featuredProjects).flatMap(([slug, summary]) =>
   return project ? [{ project, summary }] : [];
 });
 
-const groupOf: Record<string, 'gs' | 'ms' | 'kb'> = {
-  'gs-gais': 'gs',
-  'gs-deflorian-meran': 'gs',
-  'gs-sarnthein': 'gs',
-  'gs-st-jakob': 'gs',
-  'gs-st-martin-gsies': 'gs',
-  'gs-riffian': 'gs',
-  'gs-sinich': 'gs',
-  'ms-lana': 'ms',
-  'ms-sterzing': 'ms',
-  'musikschule-brixen': 'ms',
-  'kiga-tisens': 'kb',
-  'bibliothek-terlan': 'kb',
-};
-const groups = (['gs', 'ms', 'kb'] as const).map((key) => ({
-  key,
-  name: G.groups[key],
-  items: collages.filter((c) => (groupOf[c.slug] ?? 'gs') === key),
+const groups = groupCollages(collages).map((group) => ({
+  ...group,
+  name: G.groups[group.key],
 }));
 
 const tilts = [-1.4, 1.1, -0.8, 1.5, -1.1];
@@ -115,7 +100,12 @@ const tilts = [-1.4, 1.1, -0.8, 1.5, -1.1];
             <CategoryMagnetIcon kind={group.key} size={30} uid={`proj-${group.key}`} />
             <h3 id={`reference-title-${group.key}`} class="ref-group-title">{group.name}</h3>
           </div>
-          <ul class="references-grid" role="list" aria-labelledby={`reference-title-${group.key}`}>
+          <ul
+            class="references-grid"
+            role="list"
+            aria-labelledby={`reference-title-${group.key}`}
+            style={`--group-cols: ${Math.max(3, group.items.length)}`}
+          >
             {group.items.map((c, ci) => (
               <li class="ref-item" data-swipe-card style={`--print-tilt: ${tilts[ci % tilts.length]}deg`}>
                 <button
@@ -330,9 +320,7 @@ const tilts = [-1.4, 1.1, -0.8, 1.5, -1.1];
     .ref-group-gs { grid-column: 1 / -1; }
     .ref-group-ms { grid-column: 1 / span 3; }
     .ref-group-kb { grid-column: 4 / span 3; }
-    .ref-group-gs .references-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); }
-    .ref-group-ms .references-grid,
-    .ref-group-kb .references-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .ref-group .references-grid { grid-template-columns: repeat(var(--group-cols, 3), minmax(0, 1fr)); }
   }
   @media (max-width: 767px) {
     .projects-browse { display: flex; }

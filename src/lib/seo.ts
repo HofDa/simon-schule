@@ -1,6 +1,6 @@
 import { execSync } from 'node:child_process';
 import { company, contact, fullName, locations, people, roleFor, trias, vs } from '../data/site';
-import { collagesFor } from '../data/collages';
+import { collagesFor, projectCategories } from '../data/collages';
 import { experience } from '../data/experience';
 import { servicesFor } from '../data/services';
 import { langs, useTranslations, type Lang } from '../i18n/ui';
@@ -140,21 +140,6 @@ const domainTopics: Record<Lang, string[]> = {
     'Gare pubbliche, capitolati ISOV e criteri CAM per l’edilizia scolastica',
     'Montaggio arredi scolastici durante le vacanze',
   ],
-};
-
-const projectGroupLabel: Record<string, Record<Lang, string>> = {
-  'gs-gais': { de: 'Grundschule', it: 'Scuola primaria' },
-  'gs-deflorian-meran': { de: 'Grundschule', it: 'Scuola primaria' },
-  'gs-sarnthein': { de: 'Grundschule', it: 'Scuola primaria' },
-  'gs-st-jakob': { de: 'Grundschule', it: 'Scuola primaria' },
-  'gs-st-martin-gsies': { de: 'Grundschule', it: 'Scuola primaria' },
-  'gs-riffian': { de: 'Grundschule', it: 'Scuola primaria' },
-  'gs-sinich': { de: 'Grundschule', it: 'Scuola primaria' },
-  'ms-lana': { de: 'Mittelschule', it: 'Scuola media' },
-  'ms-sterzing': { de: 'Mittelschule', it: 'Scuola media' },
-  'musikschule-brixen': { de: 'Musikschule', it: 'Scuola di musica' },
-  'kiga-tisens': { de: 'KiTa & Kindergarten', it: 'Asilo nido e scuola dell’infanzia' },
-  'bibliothek-terlan': { de: 'Bibliothek', it: 'Biblioteca' },
 };
 
 /** Build Schema.org JSON-LD graph for indexable pages (rich connected entity graph on homepages). */
@@ -411,7 +396,6 @@ export function buildStructuredData({
     numberOfItems: collagesFor(lang).length,
     itemListElement: collagesFor(lang).map((project, index) => {
       const highlight = L.projects.referenceHighlights[project.slug];
-      const category = projectGroupLabel[project.slug]?.[lang];
       const summary = cleanProjectSummary(project.alt);
       return {
         '@type': 'ListItem',
@@ -420,7 +404,7 @@ export function buildStructuredData({
           '@type': 'CreativeWork',
           name: project.name,
           description: highlight ? `${highlight}. ${summary}` : summary,
-          ...(category ? { genre: category } : {}),
+          genre: projectCategories[project.category][lang],
           inLanguage: t.hreflang,
           image: absolute(project.collage.src),
           provider: { '@id': organizationId },

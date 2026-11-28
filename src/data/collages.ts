@@ -16,8 +16,19 @@ export interface CollagePhoto {
   vs?: string[];
 }
 
+export const projectCategories = {
+  primary: { group: 'gs', de: 'Grundschule', it: 'Scuola primaria' },
+  middle: { group: 'ms', de: 'Mittelschule', it: 'Scuola media' },
+  music: { group: 'ms', de: 'Musikschule', it: 'Scuola di musica' },
+  earlyYears: { group: 'kb', de: 'KiTa & Kindergarten', it: 'Asilo nido e scuola dell’infanzia' },
+  library: { group: 'kb', de: 'Bibliothek', it: 'Biblioteca' },
+} as const;
+
+type ProjectCategory = keyof typeof projectCategories;
+
 export interface Collage {
   slug: string;
+  category: ProjectCategory;
   name: string;
   /** Localized town & region in South Tyrol for structured data and image sitemaps. */
   location: string;
@@ -61,9 +72,10 @@ const photosOf = (slug: string, items: PhotoSource[]): CollagePhoto[] =>
     ...(item.vs?.length ? { vs: item.vs } : {}),
   }));
 
-const source: { slug: string; name: string; alt: string; credit?: string; photos: PhotoSource[] }[] = [
+const source: { slug: string; category: ProjectCategory; name: string; alt: string; credit?: string; photos: PhotoSource[] }[] = [
   {
     slug: 'gs-gais',
+    category: 'primary',
     name: 'Grundschule Gais',
     alt: 'Collage Grundschule Gais: Neubau, Klassenzimmer in U-Form mit VS PantoSwing-LuPo, offene Lernzone, Leseraum und Fenstersitz.',
     credit: 'Jaist',
@@ -77,6 +89,7 @@ const source: { slug: string; name: string; alt: string; credit?: string; photos
   },
   {
     slug: 'kiga-tisens',
+    category: 'earlyYears',
     name: 'KiTa & Kindergarten Tisens',
     alt: 'Collage KiTa und Kindergarten Tisens: Spielbereich mit Sitzpoufs, Lesebereich mit Bücherwand, runder Gruppentisch und Blick in den Innenhof.',
     photos: [
@@ -90,6 +103,7 @@ const source: { slug: string; name: string; alt: string; credit?: string; photos
   },
   {
     slug: 'ms-lana',
+    category: 'middle',
     name: 'Mittelschule Lana',
     alt: 'Collage Mittelschule Lana: Außenansicht, EDV-Raum mit VS PantoMove-Soft, Aula sowie flexible Klassenräume mit VS Shift+ ThumbPrint und VS PantoSwing-LuPo.',
     credit: 'Jaist',
@@ -103,6 +117,7 @@ const source: { slug: string; name: string; alt: string; credit?: string; photos
   },
   {
     slug: 'musikschule-brixen',
+    category: 'music',
     name: 'Musikschule Brixen',
     alt: 'Collage Musikschule Brixen: Neubau, Haupteingang, Foyer mit Sesseln, Konzertsaal und Übungsraum.',
     photos: [
@@ -115,6 +130,7 @@ const source: { slug: string; name: string; alt: string; credit?: string; photos
   },
   {
     slug: 'gs-deflorian-meran',
+    category: 'primary',
     name: 'Grundschule Deflorian, Meran',
     alt: 'Collage Grundschule Deflorian in Meran: historisches Schulgebäude mit Anbau, Mensa, Musikraum und Mehrzwecksaal.',
     credit: 'Jaist',
@@ -127,6 +143,7 @@ const source: { slug: string; name: string; alt: string; credit?: string; photos
   },
   {
     slug: 'ms-sterzing',
+    category: 'middle',
     name: 'Mittelschule Sterzing',
     alt: 'Collage Mittelschule Sterzing: Schulgebäude, Lernlandschaft über zwei Ebenen, Aula, Besprechungsraum mit VS PantoMove-VF und Werkraum.',
     photos: [
@@ -139,6 +156,7 @@ const source: { slug: string; name: string; alt: string; credit?: string; photos
   },
   {
     slug: 'gs-sarnthein',
+    category: 'primary',
     name: 'Grundschule Sarnthein',
     alt: 'Collage Grundschule Sarnthein: Neubau, runde VS Shift+ Landscape Sitzinsel, offene Lernzonen mit VS Puzzle Tischen und VS PantoSwing-VF.',
     photos: [
@@ -151,6 +169,7 @@ const source: { slug: string; name: string; alt: string; credit?: string; photos
   },
   {
     slug: 'gs-st-jakob',
+    category: 'primary',
     name: 'Grundschule St. Jakob/Leifers',
     alt: 'Collage Grundschule St. Jakob in Leifers: Außenansicht, Sitzecke, offene Lernbereiche mit VS Puzzle und VS JUMPER Air Active sowie Klassenzimmer mit VS Uno-C.',
     photos: [
@@ -163,6 +182,7 @@ const source: { slug: string; name: string; alt: string; credit?: string; photos
   },
   {
     slug: 'gs-st-martin-gsies',
+    category: 'primary',
     name: 'Grundschule St. Martin in Gsies',
     alt: 'Collage Grundschule St. Martin in Gsies: Holzbau am Hang, Klassenzimmer mit VS PantoSwing-VF und VS Shift+ ThumbPrint, Garderobe und Lernflur.',
     photos: [
@@ -175,6 +195,7 @@ const source: { slug: string; name: string; alt: string; credit?: string; photos
   },
   {
     slug: 'gs-riffian',
+    category: 'primary',
     name: 'Grundschule Riffian',
     alt: 'Collage Grundschule Riffian: Schulbau im Ortsbild, Bibliothek mit fahrbaren VS Shift+ Landscape Bogenregalen, Lernzone mit VS Hokki und Gruppentisch.',
     photos: [
@@ -187,6 +208,7 @@ const source: { slug: string; name: string; alt: string; credit?: string; photos
   },
   {
     slug: 'gs-sinich',
+    category: 'primary',
     name: 'Grundschule Sinich, Meran',
     alt: 'Collage Grundschule Sinich in Meran: Neubau, offene Lernlandschaft mit VS Hokki, Lerninsel mit VS Shift+ Landscape, Lesezelt und Klassenzimmer mit digitaler Tafel.',
     photos: [
@@ -200,6 +222,7 @@ const source: { slug: string; name: string; alt: string; credit?: string; photos
   },
   {
     slug: 'bibliothek-terlan',
+    category: 'library',
     name: 'Bibliothek Terlan',
     alt: 'Collage Bibliothek Terlan: Gebäude mit Glasfassade, Lesebereich, fahrbare Bibliotheksregale und Kinderecke.',
     photos: [
@@ -357,6 +380,7 @@ const build = (lang: Lang): Collage[] =>
     const vsProducts = [...new Set(c.photos.flatMap((p) => p.vs ?? []))];
     return {
       slug: c.slug,
+      category: c.category,
       name: it?.name ?? c.name,
       location: projectLocations[c.slug]?.[lang] ?? (lang === 'it' ? 'Alto Adige' : 'Südtirol'),
       alt: it?.alt ?? c.alt,
@@ -370,3 +394,10 @@ const build = (lang: Lang): Collage[] =>
 export const collagesFor = (lang: Lang): Collage[] => build(lang);
 
 export const collages: Collage[] = build('de');
+
+export function groupCollages(projects: Collage[]) {
+  return (['gs', 'ms', 'kb'] as const).map((key) => ({
+    key,
+    items: projects.filter((project) => projectCategories[project.category].group === key),
+  }));
+}

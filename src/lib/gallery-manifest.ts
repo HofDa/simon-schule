@@ -1,33 +1,11 @@
 import { getImage } from 'astro:assets';
-import { collagesFor } from '../data/collages';
+import { collagesFor, groupCollages } from '../data/collages';
 import { lernraumCopy } from '../i18n/lernraum';
 import type { Lang } from '../i18n/ui';
 
-const groupOf: Record<string, 'gs' | 'ms' | 'kb'> = {
-  'gs-gais': 'gs',
-  'gs-deflorian-meran': 'gs',
-  'gs-sarnthein': 'gs',
-  'gs-st-jakob': 'gs',
-  'gs-st-martin-gsies': 'gs',
-  'gs-riffian': 'gs',
-  'gs-sinich': 'gs',
-  'ms-lana': 'ms',
-  'ms-sterzing': 'ms',
-  'musikschule-brixen': 'ms',
-  'kiga-tisens': 'kb',
-  'bibliothek-terlan': 'kb',
-};
-
-export function orderedCollages(lang: Lang) {
-  const collages = collagesFor(lang);
-  return (['gs', 'ms', 'kb'] as const).flatMap((key) =>
-    collages.filter((c) => (groupOf[c.slug] ?? 'gs') === key),
-  );
-}
-
 export async function buildGalleryManifest(lang: Lang, useAvif = !import.meta.env.DEV) {
   const copy = lernraumCopy(lang);
-  const ordered = orderedCollages(lang);
+  const ordered = groupCollages(collagesFor(lang)).flatMap(({ items }) => items);
 
   return Promise.all(
     ordered.map(async (c) => {

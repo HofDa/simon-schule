@@ -7,7 +7,7 @@
  * projects. The caption leads to the projects section. Data: src/data/collages.ts; behaviour: src/scripts/board-collages.ts.
  */
 import ResponsiveImage from './ResponsiveImage.astro';
-import { collagesFor } from '../../data/collages';
+import { collagesFor, groupCollages } from '../../data/collages';
 import { asset } from '../../lib/paths';
 import { getLang } from '../../i18n/ui';
 import { lernraumCopy } from '../../i18n/lernraum';
@@ -22,12 +22,10 @@ const collages = collagesFor(lang);
 // each print keeps its own slight tilt, so the stack looks handled, not aligned
 const tilts = [-2.4, 1.6, -1.1, 2.3, -1.8, 0.9, -2.8, 1.9, -0.6, 2.7];
 // three stacks by kind of building, side by side in the board's upper right corner
-const groupOf: Record<string, string> = {
-  'gs-gais': 'gs', 'gs-deflorian-meran': 'gs', 'gs-sarnthein': 'gs', 'gs-st-jakob': 'gs', 'gs-st-martin-gsies': 'gs', 'gs-riffian': 'gs', 'gs-sinich': 'gs',
-  'ms-lana': 'ms', 'ms-sterzing': 'ms', 'musikschule-brixen': 'ms',
-  'kiga-tisens': 'kb', 'bibliothek-terlan': 'kb',
-};
-const groups = (['gs', 'ms', 'kb'] as const).map((key) => ({ key, name: G.groups[key] })).map((g) => ({ ...g, items: collages.filter((c) => (groupOf[c.slug] ?? 'gs') === g.key) }));
+const groups = groupCollages(collages).map((group) => ({
+  ...group,
+  name: G.groups[group.key],
+}));
 // the stack deals them round-robin, so the kind of building changes from print to print
 const dealt = Array.from({ length: Math.max(...groups.map((g) => g.items.length)) }, (_, i) => groups.flatMap((g) => (g.items[i] ? [{ ...g.items[i], group: g.key }] : []))).flat();
 const openLabel = (c: (typeof collages)[number]) => G.open(c.name, c.photos.length);
