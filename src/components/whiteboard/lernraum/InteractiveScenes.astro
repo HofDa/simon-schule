@@ -694,6 +694,8 @@ const size = sceneSize();
 
 <script>
   import { revealOnce } from '../../../scripts/motion';
+  import type { LearningRoom } from '../../../scripts/learning-room';
+  import type { SceneName } from '../../../scripts/room-scenes';
 
   const section = document.querySelector<HTMLElement>('[data-lr-scenes]');
   if (section) {
@@ -732,11 +734,11 @@ const size = sceneSize();
 
     // The 3D room: loaded once the section comes near, unless the visitor asked for less motion
     // or less data. Until it is ready, and whenever it cannot run, the drawings stay.
-    type Room = { show: (name: any, instant?: boolean) => void };
-    let room: Room | null = null;
+    let room: LearningRoom | null = null;
     const host = section.querySelector<HTMLElement>('[data-room-3d]');
     const canvas = host?.querySelector<HTMLCanvasElement>('[data-room-canvas]');
     canvas?.addEventListener('pointerdown', () => host?.classList.add('has-dragged'), { once: true });
+    const sceneNameAt = (index: number) => panels[index]?.dataset.sceneName as SceneName | undefined;
     const seat = () => {
       const panel = panels[current];
       const figure = panel?.querySelector('.scene-figure');
@@ -746,18 +748,25 @@ const size = sceneSize();
     };
     const load3d = async () => {
       const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-      if (!host || !canvas || saveData || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return inlineSvgs();
+      const firstScene = sceneNameAt(current);
+      if (!host || !canvas || !firstScene || saveData || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return inlineSvgs();
       try {
         const { createLearningRoom } = await import('../../../scripts/learning-room');
         host.hidden = false;
         seat();
-        const made = await createLearningRoom(host, canvas, panels[current].dataset.sceneName as never);
+        const made = await createLearningRoom(host, canvas, firstScene, () => {
+          room = null;
+          section.classList.remove('is-3d');
+          host.hidden = true;
+          inlineSvgs();
+        });
         if (!made) throw new Error('WebGL unavailable');
         room = made;
         section.classList.add('is-3d');
         // the visitor may have switched while it loaded
         seat();
-        room.show(panels[current].dataset.sceneName, true);
+        const activeScene = sceneNameAt(current);
+        if (activeScene) room.show(activeScene, true);
       } catch {
         host.hidden = true;
         inlineSvgs();
@@ -832,7 +841,8 @@ const size = sceneSize();
       }
       if (room) {
         seat();
-        room.show(panels[current].dataset.sceneName);
+        const activeScene = sceneNameAt(current);
+        if (activeScene) room.show(activeScene);
       }
     };
 
@@ -845,6 +855,12 @@ const size = sceneSize();
         } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
           e.preventDefault();
           selectScene(i - 1, 'tab');
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          selectScene(0, 'tab');
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          selectScene(tabs.length - 1, 'tab');
         }
       });
     });

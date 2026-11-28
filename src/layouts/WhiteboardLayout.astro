@@ -38,7 +38,7 @@ const t = useTranslations(lang);
     <script is:inline>document.documentElement.classList.add('js');</script>
     <link rel="preload" href={archivoUrl} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={kalamUrl} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={caveatUrl} as="font" type="font/woff2" crossorigin />
+    {Astro.props.homepage && <link rel="preload" href={caveatUrl} as="font" type="font/woff2" crossorigin />}
   </head>
   <body>
     <a href="#inhalt" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:bg-paper focus:px-4 focus:py-2">{t.skip}</a>

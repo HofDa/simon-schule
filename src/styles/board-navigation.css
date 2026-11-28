@@ -508,19 +508,7 @@ html.whiteboard-reading { overflow: hidden; }
 .board-reader-topics a[aria-current='true'] { color: var(--color-ink); text-decoration: underline; text-decoration-color: var(--color-ginster); text-decoration-thickness: 3px; text-underline-offset: 6px; }
 .board-reader-body > section { margin-block: 0; padding-block: 40px 60px; background-color: transparent; }
 .board-reader-body .shell { max-width: 1400px; }
-.board-reader-body .service-chair, .board-reader-body .service-copy { opacity: 1 !important; transform: none !important; animation: none !important; }
-.board-reader-body .services-stage, .board-reader-body .q-cta, .board-reader-body .copy { position: relative; top: auto; }
-.board-reader-body .t-head { height: 300px; }
-.board-reader-body .t-title-wrap { bottom: auto; top: 16px; }
-.board-reader-body .t-sub-wrap { top: 110px; }
-.board-reader-body .t-svg { display: none; }
-.board-reader-body .t-title { clip-path: none; margin-left: 0; }
-.board-reader-body .t-sub { opacity: 1; transform: none; margin-left: 0; }
-.board-reader .board-reader-body .c-people { display: none; }
-.board-reader-body .contact .c-stage { height: auto; min-height: 0; }
-.board-reader-body .contact .c-inner { min-height: 0; padding-block: 16px 0; }
-.board-reader .board-reader-body .contact .c-form { display: block; opacity: 1; visibility: visible; transition: none; }
-.board-reader-body .contact .c-form-inner { padding-top: 32px; }
+.board-reader-body .copy { position: relative; top: auto; }
 
 .board-feedback-link { display: none; }
 

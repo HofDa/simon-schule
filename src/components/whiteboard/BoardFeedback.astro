@@ -126,7 +126,7 @@ const envFlapFill = 'M15 11.5H101L58 44.5Z';
       <span class="sr-only">{F.read(entries.length)}</span>
     </button>
   </div>
-  <button type="button" class="object-caption feedback-caption" data-feedback-caption tabindex="-1" aria-hidden="true">{F.caption}</button>
+  <span class="object-caption feedback-caption" data-feedback-caption aria-hidden="true">{F.caption}</span>
   {responsive && <a class="board-feedback-link" href="#stimmen">{F.caption}</a>}
   <p id="feedback-hint" class="sr-only">{F.hint}</p>
 </div>

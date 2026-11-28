@@ -14,7 +14,6 @@ import { asset } from '../../lib/paths';
 import { getLang } from '../../i18n/ui';
 import { lernraumCopy } from '../../i18n/lernraum';
 
-const { responsive = false } = Astro.props;
 const lang = getLang(Astro.currentLocale);
 const B = lernraumCopy(lang).board;
 const C = B.card;
@@ -26,19 +25,20 @@ const initials = [person.firstName, person.lastName].filter(Boolean).map((n) => 
 const role = person.role?.[lang];
 const directPhone = person.phone ?? contact.phone;
 const phoneHref = directPhone ? `tel:${directPhone.replace(/[^\d+]/g, '')}` : null;
+const desktopPlaceholder = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg"/%3E';
 ---
 
 <div class="board-object object-card" data-board-object>
   <div class="card-house70-magnet">
     <span class="magnet-body">
       <ResponsiveImage
-        desktopOnly={!responsive}
+        desktopOnly
         avif={false}
         src={house70Magnet}
         alt={B.house.alt}
         width={240}
         widths={[120, 180, 240, 360]}
-        sizes="(max-width: 1023px) 84px, (max-height: 800px) 88px, 112px"
+        sizes="(max-height: 800px) 88px, 112px"
         quality={90}
         loading="eager"
         draggable="false"
@@ -64,7 +64,10 @@ const phoneHref = directPhone ? `tel:${directPhone.replace(/[^\d+]/g, '')}` : nu
     <p class="card-eyebrow">{C.eyebrow}</p>
     <div class="card-person">
       {person.photo ? (
-        <img class="card-photo" src={asset(`images/team/${person.photo}.webp`)} alt={C.portrait(name)} width="80" height="100" loading="eager" draggable="false" />
+        <picture style="display: contents">
+          <source media="(min-width: 1024px)" srcset={asset(`images/team/${person.photo}.webp`)} />
+          <img class="card-photo" src={desktopPlaceholder} alt={C.portrait(name)} width="80" height="100" loading="eager" decoding="async" draggable="false" />
+        </picture>
       ) : (
         <span class="card-stamp" aria-hidden="true">{initials}</span>
       )}

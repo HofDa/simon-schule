@@ -26,7 +26,12 @@ const MOVE = 1.15; // s, one piece's travel
 const STAGGER = 0.022; // s between pieces
 const ROOM = { w: 8.6, d: 7.0 };
 
-export async function createLearningRoom(host: HTMLElement, canvas: HTMLCanvasElement, first: SceneName): Promise<LearningRoom | null> {
+export async function createLearningRoom(
+  host: HTMLElement,
+  canvas: HTMLCanvasElement,
+  first: SceneName,
+  onContextLost?: () => void,
+): Promise<LearningRoom | null> {
   const [THREE, { Workshop }, { roomScene }] = await Promise.all([import('./three-subset'), import('./showroom-models'), import('./room-scenes')]);
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const shadowSize = window.matchMedia('(min-width: 1024px)').matches ? 2048 : 1024;
@@ -128,8 +133,10 @@ export async function createLearningRoom(host: HTMLElement, canvas: HTMLCanvasEl
 
   let clock = 0;
   let travelling = false;
+  let contextLost = false;
 
   const show = (name: SceneName, instant = false) => {
+    if (contextLost) return;
     const specs = roomScene(name);
     const jump = instant || reduceMotion;
     // what stands in the room, by kind, nearest first for each new place
@@ -225,11 +232,13 @@ export async function createLearningRoom(host: HTMLElement, canvas: HTMLCanvasEl
     camera.lookAt(0, 0.5, 0);
   };
   const render = () => {
+    if (contextLost) return;
     applyView();
     renderer.render(scene, camera);
   };
 
   const resize = () => {
+    if (contextLost) return;
     const { clientWidth: w, clientHeight: h } = canvas;
     if (!w || !h) return;
     renderer.setSize(w, h, false);
@@ -272,12 +281,16 @@ export async function createLearningRoom(host: HTMLElement, canvas: HTMLCanvasEl
   let running = false;
   let last = performance.now();
   function start() {
-    if (running || !visible) return;
+    if (running || !visible || contextLost) return;
     running = true;
     last = performance.now();
     requestAnimationFrame(tick);
   }
   function tick(time: number) {
+    if (contextLost) {
+      running = false;
+      return;
+    }
     // wall-clock, so a slow device finishes the move in the same time with fewer frames
     const dt = Math.min(0.25, (time - last) / 1000);
     last = time;
@@ -298,12 +311,26 @@ export async function createLearningRoom(host: HTMLElement, canvas: HTMLCanvasEl
     else running = false;
   }
 
-  new ResizeObserver(resize).observe(canvas);
+  const resizeObserver = new ResizeObserver(resize);
+  resizeObserver.observe(canvas);
   // Moving the canvas into another panel queues "gone" and "back" together: the last entry counts.
-  new IntersectionObserver((entries) => {
+  const visibilityObserver = new IntersectionObserver((entries) => {
     visible = entries[entries.length - 1].isIntersecting;
     start();
-  }).observe(host);
+  });
+  visibilityObserver.observe(host);
+
+  canvas.addEventListener('webglcontextlost', (event) => {
+    event.preventDefault();
+    contextLost = true;
+    running = false;
+    travelling = false;
+    dragging = false;
+    host.classList.remove('is-dragging');
+    resizeObserver.disconnect();
+    visibilityObserver.disconnect();
+    onContextLost?.();
+  });
 
   resize();
   show(first, true);

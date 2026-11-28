@@ -22,6 +22,11 @@ if (board && reader && body && title && pageLink) {
     current = null;
     marker = null;
   };
+  const resolveOpener = (trigger?: HTMLElement): HTMLElement | null => {
+    if (trigger?.closest('[data-board-menu]')) return document.querySelector<HTMLElement>('[data-menu-toggle]');
+    if (trigger?.closest('[data-gallery]')) return board.querySelector<HTMLElement>('[data-collage-open]');
+    return trigger ?? (document.activeElement as HTMLElement | null);
+  };
   const close = (updateUrl = true, focus = true) => {
     if (!reader.open) return;
     reader.close();
@@ -30,7 +35,12 @@ if (board && reader && body && title && pageLink) {
     refresh();
     window.scrollTo({ top: scrollPosition, behavior: 'instant' });
     if (updateUrl) history.replaceState(null, '', returnHash);
-    if (focus) opener?.focus({ preventScroll: true });
+    if (focus) {
+      const target = opener && opener.isConnected && !opener.closest('dialog:not([open])')
+        ? opener
+        : board.querySelector<HTMLElement>('.board-cta-main, [data-collage-open]');
+      target?.focus({ preventScroll: true });
+    }
     currentTopic = '';
   };
 
@@ -42,7 +52,7 @@ if (board && reader && body && title && pageLink) {
     if (!navLink) return false;
 
     if (!reader.open) {
-      opener = trigger ?? document.activeElement as HTMLElement;
+      opener = resolveOpener(trigger);
       returnHash = location.hash.startsWith('#tafel-') ? '#top' : location.hash || '#top';
       scrollPosition = window.scrollY;
     }

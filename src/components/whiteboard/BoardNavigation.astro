@@ -105,7 +105,7 @@ const topics = (['projekte', ...(hasLearning ? ['lernformen'] : []), 'leistungen
             <span class="board-catalog-sheet" data-path-node="3">
               <ResponsiveImage desktopOnly avif={false} class="catalog-first-page" src={vsCatalogFirstPage} alt={B.catalog.firstPage} width={240} widths={[120, 180, 240, 360, 480]} sizes="(max-height: 800px) 100px, 180px" quality={90} loading="lazy" draggable="false" />
               <span class="catalog-cover-flat" aria-hidden="true">
-                <ResponsiveImage desktopOnly={!responsive} avif={false} src={vsCatalogCover} alt="" data-catalog-front width={240} widths={[120, 180, 240, 360, 480]} sizes="(max-width: 1023px) 105px, (max-height: 800px) 100px, 180px" quality={90} loading="eager" draggable="false" />
+                <ResponsiveImage desktopOnly avif={false} src={vsCatalogCover} alt="" data-catalog-front width={240} widths={[120, 180, 240, 360, 480]} sizes="(max-height: 800px) 100px, 180px" quality={90} loading="eager" draggable="false" />
               </span>
               <ResponsiveImage desktopOnly avif={false} class="catalog-inside-texture" src={vsCatalogInsideCover} alt="" data-catalog-back width={360} loading="lazy" hidden />
               <canvas class="catalog-curl-canvas" data-catalog-curl-canvas aria-hidden="true"></canvas>
@@ -120,11 +120,11 @@ const topics = (['projekte', ...(hasLearning ? ['lernformen'] : []), 'leistungen
           </div>
           <a class="object-caption catalog-caption" href="#vs-moebel" data-board-topic="vs-moebel">{B.catalog.caption}</a>
           <button class="vs-logo-magnet catalog-magnet" type="button" data-board-handle data-label={B.catalog.magnetLabel} aria-label={B.catalog.move} aria-describedby="board-drag-hint" title={B.catalog.title}>
-            <ResponsiveImage desktopOnly={!responsive} avif={false} src={vsLogoMagnet} alt={B.catalog.magnetAlt} width={180} widths={[90, 135, 180, 270]} sizes="(max-width: 1023px) 44px, 90px" quality={90} loading="eager" draggable="false" />
+            <ResponsiveImage desktopOnly avif={false} src={vsLogoMagnet} alt={B.catalog.magnetAlt} width={180} widths={[90, 135, 180, 270]} sizes="90px" quality={90} loading="eager" draggable="false" />
           </button>
         </div>
 
-        <BoardContactCard responsive={responsive} />
+        <BoardContactCard />
 
 {showTopicObjects && (
         <div class="board-object object-people" data-board-object>
@@ -232,11 +232,13 @@ const topics = (['projekte', ...(hasLearning ? ['lernformen'] : []), 'leistungen
   import '../../scripts/board-drag';
   import '../../scripts/board-drawing';
   import '../../scripts/board-navigation';
-  import '../../scripts/board-path';
   import '../../scripts/board-proof';
 
-  // Lazy-load the Inter match sheet easter egg only when the 5-click tool sequence is entered.
   const board = document.querySelector<HTMLElement>('[data-board-home]');
+  if (board?.querySelector('[data-board-path]')) {
+    void import('../../scripts/board-path');
+  }
+  // Lazy-load the Inter match sheet easter egg only when the 5-click tool sequence is entered.
   if (board) {
     const seq = ['ruler', 'eraser', 'pen', 'ruler', 'eraser'] as const;
     let clicks: { tool: string; at: number }[] = [];

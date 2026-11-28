@@ -136,7 +136,9 @@ if (board && canvas && item) {
 
   handle?.addEventListener('pointerdown', () => setOpen(false), { capture: true });
   board.addEventListener('whiteboard:reset', () => setOpen(false));
-  board.querySelector('[data-board-pen]')?.addEventListener('click', () => setOpen(false));
+  board.querySelectorAll('[data-board-pen], [data-board-ruler]').forEach((tool) =>
+    tool.addEventListener('click', () => setOpen(false)),
+  );
   desktop.addEventListener('change', () => { if (!desktop.matches) setOpen(false, false); });
   new ResizeObserver(() => { if (open) measure(); }).observe(canvas);
 }
