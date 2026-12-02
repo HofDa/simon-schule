@@ -2,8 +2,7 @@
  * VS furniture for the learning scenes, modelled after the product photographs in the
  * Basiskatalog Schule 2026. Proportions (decimetres) and colours follow the catalogue.
  *
- * - PantoSwing-LuPo (p. 37): one-piece shell with a tall waisted back and grip hole,
- *   on a Z-shaped chrome cantilever (seat rail, diagonal, floor runner).
+ * - JUMPER Air Active: contoured shell with a low grip hole on a forward-sprung cantilever.
  * - Hokki (p. 46): bell-shaped body, slim neck, a seat rim with six petals and a grey seat pad.
  * - Tano (p. 74): beech tops, light grey square legs, blue trays hung under the top.
  * - Puzzle (p. 95): white free-form top with a grey edge on slim splayed anthracite legs.
@@ -11,40 +10,25 @@
  * - Vancouver (p. 178): tall padded walls round a seat, on a thin black sled frame.
  */
 import { render, extrude, soft, lathe, roll, tube, patch, item, tagged, screenDir, centroid, circle, rect, mix, type Item, type Pt, type Shape, type V3 } from './iso';
+import { jumperFrameProfile, jumperFrameWidth, jumperGlideSpans, jumperGripRow, jumperShellRows } from '../../../lib/jumper-air-active';
 
 const STEEL = '#a3a8a5';
 const GREY_LEG = '#b4b8b6';
 const ANTHRACITE_LEG = '#4b4d4a';
 const PLINTH = '#2f302d';
 
-// PantoSwing-LuPo -------------------------------------------------------------------------------
+// JUMPER Air Active -----------------------------------------------------------------------------
 
-/** Shell rows from the front lip to the top of the back: [u (forward), z, width]. */
-const SHELL: [number, number, number][] = [
-  [1.95, 4.28, 3.3],
-  [1.8, 4.56, 3.9],
-  [1.0, 4.62, 4.2],
-  [0.0, 4.56, 4.2],
-  [-1.0, 4.5, 4.05],
-  [-1.6, 4.68, 3.7],
-  [-1.88, 5.2, 2.95],
-  [-1.98, 5.9, 2.55],
-  [-2.08, 6.6, 3.3],
-  [-2.2, 7.3, 3.95],
-  [-2.3, 7.9, 4.2],
-  [-2.38, 8.3, 3.95],
-  [-2.42, 8.48, 3.1],
-];
 const ACROSS = [-1, -0.5, 0, 0.5, 1];
 
-/** A PantoSwing-LuPo standing at x y, its seat facing direction a (radians). */
-export function pantoSwing(x: number, y: number, a: number, colour: string): Item {
+/** A JUMPER Air Active standing at x y, its seat facing direction a (radians). */
+export function jumperAirActive(x: number, y: number, a: number, colour: string): Item {
   const f: Pt = [Math.cos(a), Math.sin(a)];
   const r: Pt = [-f[1], f[0]];
   const at = (u: number, v: number, z: number): V3 => [x + f[0] * u + r[0] * v, y + f[1] * u + r[1] * v, z];
 
   // the shell: a curved sheet, dished in the seat and wrapped round the back
-  const grid = SHELL.map(([u, z, w]) =>
+  const grid = jumperShellRows.map(([u, z, w]) =>
     ACROSS.map((v) => {
       const back = u < -1.7;
       return at(u + (back ? 0.38 * v * v : 0), (v * w) / 2, z + (back ? 0 : 0.12 * v * v));
@@ -56,23 +40,23 @@ export function pantoSwing(x: number, y: number, a: number, colour: string): Ite
   }
   const shell = render(faces, colour, { both: true });
 
-  // the grip hole in the back, between the 10th and 11th rows
-  const [u0, z0] = SHELL[9];
-  const [u1, z1] = SHELL[10];
+  // the low grip hole just above the seat
+  const [u0, z0] = jumperShellRows[jumperGripRow];
+  const [u1, z1] = jumperShellRows[jumperGripRow + 1];
   const l = Math.hypot(u1 - u0, z1 - z0);
   const tangent: V3 = [(f[0] * (u1 - u0)) / l, (f[1] * (u1 - u0)) / l, (z1 - z0) / l];
-  const hole = patch(at((u0 + u1) / 2 - 0.02, 0, (z0 + z1) / 2), [r[0], r[1], 0], tangent, 0.42, 0.3, '#ffffff');
+  const hole = patch(at((u0 + u1) / 2 - 0.02, 0, (z0 + z1) / 2), [r[0], r[1], 0], tangent, 0.68, 0.22, '#ffffff');
 
-  // the Z-shaped cantilever on each side, joined on the floor and under the seat
   const frame: Shape[] = [];
-  for (const s of [-1, 1]) {
-    const v = s * 1.7;
-    frame.push(...tube([at(-0.9, v, 4.2), at(1.15, v, 4.2), at(-1.45, v, 0.28), at(1.85, v, 0.28)], STEEL));
-    frame.push(...tube([at(-1.55, v, 0.12), at(-1.2, v, 0.12)], '#3a3b38', 0.5));
-    frame.push(...tube([at(1.55, v, 0.12), at(1.9, v, 0.12)], '#3a3b38', 0.5));
+  for (const side of [-1, 1]) {
+    const v = side * jumperFrameWidth;
+    frame.push(...tube(jumperFrameProfile.map(([u, z]) => at(u, v, z)), STEEL));
+    for (const [from, to] of jumperGlideSpans) {
+      frame.push(...tube([at(from, v, 0.12), at(to, v, 0.12)], '#3a3b38', 0.5));
+    }
   }
-  frame.push(...tube([at(-1.45, -1.7, 0.28), at(-1.45, 1.7, 0.28)], STEEL));
-  frame.push(...tube([at(-0.6, -1.7, 4.2), at(-0.6, 1.7, 4.2)], STEEL));
+  frame.push(...tube([at(-2.2, -jumperFrameWidth, 0.26), at(-2.2, jumperFrameWidth, 0.26)], STEEL));
+  frame.push(...tube([at(0.65, -jumperFrameWidth, 4.51), at(0.65, jumperFrameWidth, 4.51)], STEEL));
 
   // it slides in towards where it faces, as if pushed up to its table
   const [sx, sy] = screenDir(-f[0] * 1.4, -f[1] * 1.4);

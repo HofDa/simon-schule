@@ -43,7 +43,7 @@ const shaped = (key: string, pts: Pt[], make: (outline: [number, number][], work
 
 /** A chair standing at x y and looking along the plan angle a. */
 const chair = (x: number, y: number, a: number, colour: number) =>
-  piece(`chair:${colour}`, x, y, (w) => w.pantoSwing(colour), Math.atan2(Math.cos(a), Math.sin(a)));
+  piece(`chair:${colour}`, x, y, (w) => w.jumperAirActive(colour), Math.atan2(Math.cos(a), Math.sin(a)));
 
 /** A Tano top whose centroid lies at x y, turned by a plan angle (0 = as the first top of an island). */
 const tanoTop = (x: number, y: number, planTurn: number) => piece('tano-top', x, y, (w) => w.tanoTop(), -planTurn);

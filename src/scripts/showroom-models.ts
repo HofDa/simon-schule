@@ -6,11 +6,12 @@
 import type * as THREE_NS from 'three';
 import type * as ThreeSubset from './three-subset';
 import { tanoOutline, tanoOffset, tanoPinwheel, tanoSeats } from '../lib/tano-layouts';
+import { jumperFrameProfile, jumperFrameWidth, jumperGlideSpans, jumperGripRow, jumperShellRows } from '../lib/jumper-air-active';
 
 type Three = typeof ThreeSubset;
 type V3 = [number, number, number];
 
-export type PieceId = 'pantoswing' | 'hokki' | 'tano' | 'puzzle';
+export type PieceId = 'jumper-air-active' | 'hokki' | 'tano' | 'puzzle';
 
 export const COLOURS = {
   ginster: 0xe2a300,
@@ -100,37 +101,20 @@ export class Workshop {
     return geometry;
   }
 
-  // PantoSwing-LuPo -----------------------------------------------------------------------------
+  // JUMPER Air Active ---------------------------------------------------------------------------
 
-  /** Shell rows from the front lip to the top of the back: [u (forward), z, width] in dm. */
-  private static SHELL: V3[] = [
-    [1.95, 4.28, 3.3],
-    [1.8, 4.56, 3.9],
-    [1.0, 4.62, 4.2],
-    [0.0, 4.56, 4.2],
-    [-1.0, 4.5, 4.05],
-    [-1.6, 4.68, 3.7],
-    [-1.88, 5.2, 2.95],
-    [-1.98, 5.9, 2.55],
-    [-2.08, 6.6, 3.3],
-    [-2.2, 7.3, 3.95],
-    [-2.3, 7.9, 4.2],
-    [-2.38, 8.3, 3.95],
-    [-2.42, 8.48, 3.1],
-  ];
-
-  private pantoSwingShell(): THREE_NS.BufferGeometry {
+  private jumperAirShell(): THREE_NS.BufferGeometry {
     if (this.shellGeometry) return this.shellGeometry;
     const { THREE } = this;
-    const rows = Workshop.SHELL;
+    const rows = jumperShellRows;
     const curve = new THREE.CatmullRomCurve3(rows.map(([u, z]) => new THREE.Vector3(0, z * dm, u * dm)), false, 'centripetal');
     // half widths on a spline with the same parameter as the profile, so the waist is one smooth curve
     const widths = new THREE.CatmullRomCurve3(rows.map(([, , w]) => new THREE.Vector3((w / 2) * dm, 0, 0)), false, 'centripetal');
     const widthAt = (t: number) => widths.getPoint(Math.min(1, Math.max(0, t))).x;
-    // the grip hole between the 10th and 11th rows
-    const holeT = 9.5 / (rows.length - 1);
+    // The JUMPER grip is low in the back, just above the seat.
+    const holeT = (jumperGripRow + 0.5) / (rows.length - 1);
     const holeHalfT = 0.42 / (rows.length - 1);
-    const holeHalfX = 0.055;
+    const holeHalfX = 0.068;
 
     const U = 160;
     const V = 48;
@@ -224,25 +208,25 @@ export class Workshop {
     return geometry;
   }
 
-  /** A PantoSwing-LuPo: one-piece shell on a Z-shaped chrome cantilever, facing +z. */
-  pantoSwing(colour: number): THREE_NS.Group {
+  /** A JUMPER Air Active: contoured shell on a forward-sprung cantilever, facing +z. */
+  jumperAirActive(colour: number): THREE_NS.Group {
     const { THREE } = this;
     const chair = new THREE.Group();
-    chair.add(this.mesh(this.pantoSwingShell(), this.material(colour)));
+    chair.add(this.mesh(this.jumperAirShell(), this.material(colour)));
     const steel = this.material(COLOURS.steel, 'metal');
     const glide = this.material(COLOURS.glide, 'soft');
     const r = 0.011;
     const at = (u: number, v: number, z: number): V3 => [v * dm, z * dm, u * dm];
-    for (const s of [-1, 1]) {
-      const v = s * 1.7;
-      // seat rail forward, the diagonal back down to the floor, the runner forward again
-      chair.add(this.mesh(this.bentTube([at(-0.9, v, 4.2), at(1.15, v, 4.2), at(-1.45, v, 0.28), at(1.85, v, 0.28)], r, 0.05), steel));
-      for (const [u0, u1] of [[-1.55, -1.2], [1.55, 1.9]]) {
-        chair.add(this.mesh(this.bentTube([at(u0, v, 0.12), at(u1, v, 0.12)], 0.012), glide));
+    for (const side of [-1, 1]) {
+      const v = side * jumperFrameWidth;
+      const frame = jumperFrameProfile.map(([u, z]) => at(u, v, z));
+      chair.add(this.mesh(this.bentTube(frame, r, 0.045), steel));
+      for (const [from, to] of jumperGlideSpans) {
+        chair.add(this.mesh(this.bentTube([at(from, v, 0.12), at(to, v, 0.12)], 0.012), glide));
       }
     }
-    chair.add(this.mesh(this.bentTube([at(-1.45, -1.7, 0.28), at(-1.45, 1.7, 0.28)], r), steel));
-    chair.add(this.mesh(this.bentTube([at(-0.6, -1.7, 4.2), at(-0.6, 1.7, 4.2)], r), steel));
+    chair.add(this.mesh(this.bentTube([at(-2.2, -jumperFrameWidth, 0.26), at(-2.2, jumperFrameWidth, 0.26)], r), steel));
+    chair.add(this.mesh(this.bentTube([at(0.65, -jumperFrameWidth, 4.51), at(0.65, jumperFrameWidth, 4.51)], r), steel));
     return chair;
   }
 
@@ -325,7 +309,7 @@ export class Workshop {
     return geometry;
   }
 
-  /** Tano: four asymmetrical right-trapezoid tops in a pinwheel island (VS Config B), round grey legs, four PantoSwings. */
+  /** Tano: four asymmetrical right-trapezoid tops in a pinwheel island (VS Config B), round grey legs, four JUMPER Air Active chairs. */
   tanoIsland(chairColour: number, chairs = true): THREE_NS.Group {
     const { THREE } = this;
     const island = new THREE.Group();
@@ -337,7 +321,7 @@ export class Workshop {
       island.add(top);
       if (chairs) {
         const [seat] = tanoSeats(d);
-        const chair = this.pantoSwing(chairColour);
+        const chair = this.jumperAirActive(chairColour);
         chair.position.set(seat.x * dm, 0, seat.y * dm);
         chair.rotation.y = Math.atan2(Math.cos(seat.angle), Math.sin(seat.angle));
         island.add(chair);
@@ -574,8 +558,8 @@ export class Workshop {
 
   build(id: PieceId): THREE_NS.Group {
     switch (id) {
-      case 'pantoswing':
-        return this.pantoSwing(COLOURS.ginster);
+      case 'jumper-air-active':
+        return this.jumperAirActive(COLOURS.ginster);
       case 'hokki':
         return this.hokki(COLOURS.royal);
       case 'tano':

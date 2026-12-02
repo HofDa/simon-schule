@@ -2,7 +2,7 @@
 /**
  * One symbol per project step, so the change from one step to the next shows at a glance
  * (Änderungen 23.11.2026: "Beratung vor Ort – Stift, Planung – Plan, Lieferung/Montage – Hammer"):
- * a ballpoint pen on a notepad, a floor plan, a ginstergelb VS school chair, a hammer driving a
+ * a ballpoint pen on a notepad, a floor plan, a ginstergelb JUMPER Air Active, a hammer driving a
  * nail, and a ringing telephone for the care after handover.
  * Drawn in the board's colours: ink outlines, ivory paper, Ginstergelb.
  */
@@ -49,10 +49,17 @@ const { kind } = Astro.props;
 
   {kind === 'chair' && (
     <g class="chair-body">
-      <path class="chair-legs" d="M54 74 L48 112 M106 74 L112 112 M64 78 L66 104 M96 78 L94 104" />
-      <path class="chair-post" d="M80 56 V66" />
-      <path class="ginster" fill-rule="evenodd" d="M52 12 H108 Q116 12 115 21 L111 50 Q109 58 100 58 H60 Q51 58 49 50 L45 21 Q44 12 52 12 Z M72 24 A8 5 0 1 0 88 24 A8 5 0 1 0 72 24 Z" />
-      <path class="chair-seat" d="M42 66 Q80 58 118 66 L116 76 Q80 84 44 76 Z" />
+      <!-- JUMPER Air Active from the front, shell traced from JumperChair.astro (400 x 500, floor at
+           y 488) and set on its cantilever: per side the rear diagonal drops to the floor, then the
+           runner comes forward towards the viewer, joined by a crossbar at the back -->
+      <g transform="translate(33 -2) scale(.236)">
+        <path class="jaa-frame" d="M82 466 H318 M84 286 L82 468 L64 486 M316 286 L318 468 L336 486" />
+        <path class="jaa-glides" d="M74 470 H88 M312 470 H326 M54 488 H70 M330 488 H346" />
+        <path class="jaa-shell" fill-rule="evenodd" d="M93 45 Q95 24 126 20 Q200 9 274 20 Q305 24 307 45 L328 158 Q332 179 314 194 L275 218 Q262 227 259 247 L256 276 H144 L141 247 Q138 227 125 218 L86 194 Q68 179 72 158 Z M161 227 Q200 238 239 227 Q243 230 238 235 L212 252 Q200 261 188 252 L162 235 Q157 230 161 227 Z" />
+        <path class="jaa-shade" d="M90 234 Q100 242 112 244 L137 259 L144 276 H256 L263 259 L288 244 Q300 242 310 234 L294 281 Q200 313 106 281 Z" />
+        <path class="jaa-shell" d="M90 264 Q100 282 132 286 Q200 299 268 286 Q300 282 310 264 L311 279 Q310 291 289 297 Q200 317 111 297 Q90 291 89 279 Z" />
+        <path class="jaa-edge" d="M107 282 Q200 309 293 282" />
+      </g>
     </g>
   )}
 
@@ -112,9 +119,12 @@ const { kind } = Astro.props;
   .impact { fill: none; stroke: var(--color-ginster-deep); stroke-width: 3; stroke-linecap: round; }
   .waves { fill: none; stroke: #2c2b28; stroke-width: 2.8; stroke-linecap: round; }
 
-  .chair-legs { fill: none; stroke: #969b99; stroke-width: 4.5; stroke-linecap: round; }
-  .chair-post { fill: none; stroke: #393a37; stroke-width: 6; }
-  .chair-seat { fill: #cb9400; stroke: #2c2b28; stroke-width: 2.6; stroke-linejoin: round; }
+  /* the JUMPER is drawn at 0.236 scale, so these widths match the 2.6 ink lines of the others */
+  .jaa-shell { fill: var(--color-ginster); stroke: #2c2b28; stroke-width: 11; stroke-linejoin: round; }
+  .jaa-shade { fill: #cb9400; stroke: #2c2b28; stroke-width: 11; stroke-linejoin: round; }
+  .jaa-edge { fill: none; stroke: #a87a00; stroke-width: 6; stroke-linecap: round; }
+  .jaa-frame { fill: none; stroke: #969b99; stroke-width: 18; stroke-linecap: round; stroke-linejoin: round; }
+  .jaa-glides { fill: none; stroke: #393a37; stroke-width: 13; stroke-linecap: round; }
   .plank { fill: #e6cfa6; stroke: #2c2b28; stroke-width: 2.4; }
   .plank-grain { fill: none; stroke: #c9a56f; stroke-width: 1.4; stroke-linecap: round; }
   .nail-shaft { fill: none; stroke: #2c2b28; stroke-width: 2.6; stroke-linecap: round; }

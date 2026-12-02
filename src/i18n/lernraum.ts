@@ -111,7 +111,7 @@ const de = {
         text: 'Die Mehrecktische stehen in drei Reihen, jeder Stuhl an der langen Tischkante mit Blick zur Tafel. Zwischen den Reihen bleiben Wege frei.',
         benefit: 'Ein eigener Platz für jedes Kind, guter Blick nach vorn und klare Wege durch den Raum.',
         setup: 'Ausgangsaufstellung',
-        product: 'VS Tano & PantoSwing-LuPo',
+        product: 'VS Tano & JUMPER Air Active',
         topic: 'Tischreihen (VS Tano)',
       },
       {
@@ -120,7 +120,7 @@ const de = {
         text: 'Dieselben zwölf Tano-Tische bilden eine geschlossene, zur Tafel hin offene U-Form. Jedes Kind sitzt an der langen Tischkante und schaut in die Mitte, die für Austausch und Präsentationen frei bleibt.',
         benefit: 'Ein gemeinsamer Gesprächsraum mit freier Mitte und einer Öffnung zur Tafel.',
         setup: 'Dieselben Tische, neu gestellt',
-        product: 'VS Tano & PantoSwing-LuPo',
+        product: 'VS Tano & JUMPER Air Active',
         topic: 'U-Form (VS Tano)',
       },
       {
@@ -129,7 +129,7 @@ const de = {
         text: 'Vier Tano-Tische fügen sich im Handumdrehen zu kompakten Viererinseln zusammen, an denen alle Kinder einander gegenübersitzen.',
         benefit: 'Schneller Wechsel zwischen Plenums- und Teamphasen ohne Lärm.',
         setup: 'Umbau in ca. 2 Minuten',
-        product: 'VS Tano & PantoSwing-LuPo',
+        product: 'VS Tano & JUMPER Air Active',
         topic: 'Gruppenarbeit (VS Tano)',
       },
       {
@@ -138,7 +138,7 @@ const de = {
         text: 'An der 18°-Schräge aneinandergestellt schließen sich die Tano-Tische zu zwei großen, geraden Projekttischen für je sechs Personen zusammen.',
         benefit: 'Viel zusammenhängende Arbeitsfläche für Modelle, Plakate und Werkphasen.',
         setup: 'Gerade Rechteckform durch Schrägstoß',
-        product: 'VS Tano & PantoSwing-LuPo',
+        product: 'VS Tano & JUMPER Air Active',
         topic: 'Projekttische (VS Tano)',
       },
       {
@@ -147,7 +147,7 @@ const de = {
         text: 'Je zwei Tano-Tische schließen sich an der 18°-Schräge zu einem Zweiertisch zusammen. Die Partner sitzen einander gegenüber, die Tafel bleibt mit einer kurzen Drehung im Blick.',
         benefit: 'Austausch zu zweit ohne Umräumen, mit kurzen Wegen für die Lehrkraft zu jedem Tisch.',
         setup: 'Zweiertisch durch Schrägstoß',
-        product: 'VS Tano & PantoSwing-LuPo',
+        product: 'VS Tano & JUMPER Air Active',
         topic: 'Partnerarbeit (VS Tano)',
       },
       {
@@ -645,7 +645,7 @@ const it: LernraumCopy = {
         text: 'I tavoli poligonali sono disposti in tre file, ogni sedia al bordo lungo del tavolo con lo sguardo verso la lavagna. Tra le file restano passaggi liberi.',
         benefit: 'Un posto per ogni bambino, una buona visuale in avanti e percorsi chiari nell’aula.',
         setup: 'Disposizione di partenza',
-        product: 'VS Tano & PantoSwing-LuPo',
+        product: 'VS Tano & JUMPER Air Active',
         topic: 'Tavoli in file (VS Tano)',
       },
       {
@@ -654,7 +654,7 @@ const it: LernraumCopy = {
         text: 'Gli stessi dodici tavoli Tano formano una U continua e aperta verso la lavagna. Ogni bambino siede al bordo lungo del tavolo e guarda verso il centro, che resta libero per il confronto e le presentazioni.',
         benefit: 'Uno spazio comune per dialogare, con il centro libero e l’apertura verso la lavagna.',
         setup: 'Gli stessi tavoli, disposti di nuovo',
-        product: 'VS Tano & PantoSwing-LuPo',
+        product: 'VS Tano & JUMPER Air Active',
         topic: 'Disposizione a U (VS Tano)',
       },
       {
@@ -663,7 +663,7 @@ const it: LernraumCopy = {
         text: 'Quattro tavoli Tano si uniscono in pochi istanti in isole compatte da quattro posti, dove ogni studente guarda i compagni.',
         benefit: 'Passaggio rapido e silenzioso tra plenaria e lavoro in squadra.',
         setup: 'Cambio in circa 2 minuti',
-        product: 'VS Tano & PantoSwing-LuPo',
+        product: 'VS Tano & JUMPER Air Active',
         topic: 'Lavoro di gruppo (VS Tano)',
       },
       {
@@ -672,7 +672,7 @@ const it: LernraumCopy = {
         text: 'Accostati lungo il lato inclinato di 18°, i tavoli Tano formano due grandi piani rettangolari dritti per sei persone ciascuno.',
         benefit: 'Ampia superficie continua per cartelloni, modelli e laboratori di gruppo.',
         setup: 'Piano rettangolare continuo',
-        product: 'VS Tano & PantoSwing-LuPo',
+        product: 'VS Tano & JUMPER Air Active',
         topic: 'Tavoli di progetto (VS Tano)',
       },
       {
@@ -681,7 +681,7 @@ const it: LernraumCopy = {
         text: 'Due tavoli Tano accostati lungo il lato inclinato di 18° formano un tavolo per due. I compagni siedono uno di fronte all’altro e vedono la lavagna con una breve rotazione.',
         benefit: 'Confronto a due senza spostare nulla, con percorsi brevi dell’insegnante verso ogni tavolo.',
         setup: 'Tavolo per due con giunzione inclinata',
-        product: 'VS Tano & PantoSwing-LuPo',
+        product: 'VS Tano & JUMPER Air Active',
         topic: 'Lavoro a coppie (VS Tano)',
       },
       {

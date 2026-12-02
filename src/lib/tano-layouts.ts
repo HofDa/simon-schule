@@ -95,7 +95,7 @@ export function joinTano(
 }
 
 /**
- * One PantoSwing chair per Tano top, centred along its chosen full-width straight seating edge
+ * One chair per Tano top, centred along its chosen full-width straight seating edge
  * (never at a corner point), facing straight across the desk.
  */
 export function tanoSeats(desk: TanoDesk) {

@@ -7,7 +7,7 @@
  */
 import { circle, rect, sector, type Item, type Pt, type Shape } from './iso';
 import { tanoLayout, tanoSeats, tanoPolygon, type TanoArrangement } from '../../../lib/tano-layouts';
-import { pantoSwing, hokki, tanoIsland, puzzle, desk, roundTable, shiftSeat, pouf, cushion, backRoll, vancouver, vancouverBench, trayShelf, drum } from './vs-models';
+import { jumperAirActive, hokki, tanoIsland, puzzle, desk, roundTable, shiftSeat, pouf, cushion, backRoll, vancouver, vancouverBench, trayShelf, drum } from './vs-models';
 
 export type SceneName = 'frontal' | 'uform' | 'gruppen' | 'projekt' | 'partner' | 'bewegung' | 'landschaft' | 'rueckzug' | 'boden';
 
@@ -27,7 +27,7 @@ function tanoArrangement(name: TanoArrangement): Item[] {
   const colours = [SKY, RED, GINSTER];
   return tanoLayout(name).flatMap((desk) => [
     tanoIsland([tanoPolygon(desk)]),
-    ...tanoSeats(desk).map((seat) => pantoSwing(seat.x, seat.y, seat.angle, colours[seat.colour])),
+    ...tanoSeats(desk).map((seat) => jumperAirActive(seat.x, seat.y, seat.angle, colours[seat.colour])),
   ]);
 }
 
@@ -93,7 +93,7 @@ function rueckzug(): Item[] {
   // the rest of the class at their desks, centred cleanly in front of the whiteboard
   for (const [x, y] of [[21, 9], [34, 9], [47, 9], [21, 22], [34, 22], [47, 22]]) {
     items.push(desk(x, y));
-    items.push(pantoSwing(x + 3.5, y + 6.3, toBoard, GINSTER));
+    items.push(jumperAirActive(x + 3.5, y + 6.3, toBoard, GINSTER));
   }
   return items;
 }
